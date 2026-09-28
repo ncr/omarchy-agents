@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs.Commons
@@ -408,20 +409,52 @@ Panel {
 
       Repeater {
         model: [
-          { id: "claude", name: "Claude" },
-          { id: "codex", name: "Codex" }
+          { id: "claude", name: "Claude", mark: "assets/claude-mono.svg" },
+          { id: "codex", name: "Codex", mark: "assets/codex.svg" }
         ]
 
         Item {
           id: barItem
           required property var modelData
           readonly property int daysLeft: root.weeklyBarDaysLeft(modelData.id, "")
-          implicitWidth: barLabel.implicitWidth
+          readonly property real markSize: Math.round(button.fontSize * 1.1)
+          implicitWidth: markSize + Style.space(5) + barLabel.implicitWidth
           implicitHeight: barLabel.implicitHeight
+
+          // The mark ships white; the effect recolors it to the bar text
+          // colour, the same way the tray recolors symbolic icons, so it
+          // follows the theme.
+          Image {
+            id: barMark
+            width: barItem.markSize
+            height: barItem.markSize
+            // Centred on the digits rather than the line box, which carries
+            // the descender space below them.
+            y: Math.round(barLabel.baselineOffset - barMetrics.capHeight / 2 - height / 2)
+            source: Qt.resolvedUrl(barItem.modelData.mark)
+            sourceSize.width: Math.round(width * Screen.devicePixelRatio)
+            sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+            fillMode: Image.PreserveAspectFit
+            visible: false
+            layer.enabled: true
+          }
+
+          MultiEffect {
+            anchors.fill: barMark
+            source: barMark
+            colorization: 1.0
+            colorizationColor: button.foreground
+          }
+
+          FontMetrics {
+            id: barMetrics
+            font: barLabel.font
+          }
 
           Text {
             id: barLabel
-            text: barItem.modelData.name + " " + root.weeklyBarPercent(barItem.modelData.id, "")
+            x: barItem.markSize + Style.space(5)
+            text: root.weeklyBarPercent(barItem.modelData.id, "")
             color: button.foreground
             font.family: button.fontFamily
             font.pixelSize: button.fontSize
@@ -430,7 +463,7 @@ Panel {
 
           Row {
             visible: barItem.daysLeft >= 0
-            anchors.horizontalCenter: barLabel.horizontalCenter
+            anchors.horizontalCenter: parent.horizontalCenter
             y: barLabel.implicitHeight
             spacing: 3
 
