@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs.Commons
@@ -216,6 +217,48 @@ Panel {
       if (balanceAlarming(providers[i].balance)) return true
     }
     return false
+  }
+
+  // With a model name the bar shows that model's own allowance; without one
+  // it shows the account's overall weekly limit, skipping model-scoped
+  // entries (those carry a title, e.g. "Fable Weekly").
+  function weeklyBarEntry(providerId, modelName) {
+    for (var i = 0; i < providers.length; i++) {
+      var p = providers[i]
+      if (p.providerId !== providerId) continue
+      var entries = p.limits || []
+      for (var j = 0; j < entries.length; j++) {
+        var entry = entries[j]
+        var label = String(entry.title || entry.label || "").toLowerCase()
+        var weekly = label.indexOf("week") >= 0 || label.indexOf("7-day") >= 0
+          || label.indexOf("7d") >= 0
+        if (!weekly || (modelName && label.indexOf(modelName) < 0)) continue
+        if (!modelName && entry.title) continue
+        return entry
+      }
+    }
+    return null
+  }
+
+  function weeklyBarPercent(providerId, modelName) {
+    var entry = weeklyBarEntry(providerId, modelName)
+    if (!entry || entry.percent === null || entry.percent === undefined) return "—"
+    var value = Number(entry.percent)
+    if (!isFinite(value) || value < 0) return "—"
+    // A window whose reset has passed is empty until the collector catches up.
+    var reset = new Date(String(entry.resetsAt || "")).getTime()
+    if (isFinite(reset) && reset <= root.nowMs) value = 0
+    return Math.round(clamp(value, 0, 1) * 100) + "%"
+  }
+
+  // Days until the weekly limit resets, rounded up (2d 17h counts as 3), or
+  // -1 when the collector has no reset time. Drives the dots under the label.
+  function weeklyBarDaysLeft(providerId, modelName) {
+    var entry = weeklyBarEntry(providerId, modelName)
+    if (!entry || !entry.resetsAt) return -1
+    var ms = new Date(entry.resetsAt).getTime() - root.nowMs
+    if (!isFinite(ms)) return -1
+    return clamp(Math.ceil(ms / 86400000), 0, 7)
   }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)) }
@@ -931,6 +974,15 @@ Panel {
     onTriggered: root.nowMs = Date.now()
   }
 
+  // The bar dots count whole days, so a slow tick is enough while the panel
+  // is closed.
+  Timer {
+    interval: 600000
+    running: !root.opened
+    repeat: true
+    onTriggered: root.nowMs = Date.now()
+  }
+
   Timer {
     interval: 2800
     running: root.opened && root.summaryPhrases.length > 1 && root.addStage === "" && !root.blankSlate
@@ -966,12 +1018,112 @@ Panel {
     function refresh(): string { root.refreshNow(); return "ok" }
   }
 
-  BarIconButton {
+  // ncr: instead of the stock icon the bar shows each provider's overall
+  // weekly limit as "mark NN%", with seven dots under it for the days left
+  // until that limit resets.
+  WidgetButton {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󱚣"
-    active: root.alarming
+    text: ""
+    labelVisible: false
+    hasVisualContent: true
+    fixedWidth: root.bar && root.bar.vertical
+      ? -1
+      : Math.round(barContent.implicitWidth + Style.spaceReal(horizontalMargin) * 2)
+    tooltipText: "Zużycie tygodniowe: Claude (wszystkie modele) i Codex\n"
+      + "Kropki: dni do resetu limitu"
+    active: false
+
+    // Label per provider with a row of seven dots under it, one per day of
+    // the week: bright for days left until the weekly reset, faint for days
+    // gone. The dots hang below the text's line box, so the label keeps the
+    // same vertical position as every other bar item.
+    Row {
+      id: barContent
+      anchors.centerIn: parent
+      spacing: Style.space(12)
+      scale: button.pressScale
+
+      Repeater {
+        model: [
+          { id: "claude", name: "Claude", mark: "assets/claude-mono.svg" },
+          { id: "codex", name: "Codex", mark: "assets/codex.svg" }
+        ]
+
+        Item {
+          id: barItem
+          required property var modelData
+          readonly property int daysLeft: root.weeklyBarDaysLeft(modelData.id, "")
+          readonly property real markSize: Math.round(button.fontSize * 1.1)
+          implicitWidth: markSize + Style.space(5) + barLabel.implicitWidth
+          implicitHeight: barLabel.implicitHeight
+
+          // The mark ships white; the effect recolors it to the bar text
+          // colour, the same way the tray recolors symbolic icons, so it
+          // follows the theme.
+          Image {
+            id: barMark
+            width: barItem.markSize
+            height: barItem.markSize
+            // Centred on the digits rather than the line box, which carries
+            // the descender space below them.
+            y: Math.round(barLabel.baselineOffset - barMetrics.capHeight / 2 - height / 2)
+            source: Qt.resolvedUrl(barItem.modelData.mark)
+            sourceSize.width: Math.round(width * Screen.devicePixelRatio)
+            sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+            fillMode: Image.PreserveAspectFit
+            visible: false
+            layer.enabled: true
+          }
+
+          MultiEffect {
+            anchors.fill: barMark
+            source: barMark
+            colorization: 1.0
+            colorizationColor: button.foreground
+          }
+
+          FontMetrics {
+            id: barMetrics
+            font: barLabel.font
+          }
+
+          Text {
+            id: barLabel
+            x: barItem.markSize + Style.space(5)
+            textFormat: Text.PlainText
+            text: root.weeklyBarPercent(barItem.modelData.id, "")
+            color: button.foreground
+            font.family: button.fontFamily
+            font.pixelSize: button.fontSize
+            renderType: Text.NativeRendering
+          }
+
+          Row {
+            visible: barItem.daysLeft >= 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: barLabel.implicitHeight
+            spacing: 3
+
+            Repeater {
+              model: 7
+
+              Rectangle {
+                required property int index
+                width: 3
+                height: 3
+                radius: 1.5
+                color: index < barItem.daysLeft
+                  ? button.foreground
+                  : root.alpha(button.foreground, 0.25)
+              }
+            }
+          }
+        }
+      }
+    }
+
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) root.launchAgent()
       else if (buttonCode === Qt.MiddleButton) root.refreshNow()
