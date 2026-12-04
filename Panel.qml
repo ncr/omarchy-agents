@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "stock" as Stock
 
@@ -34,6 +35,21 @@ Stock.Panel {
     || Quickshell.env("HOME") + "/.local/state") + "/omarchy/agents/usage"
 
   property double barNowMs: Date.now()
+
+  // While the panel is open the dots take the accent colour instead of the
+  // bar's own open-panel underline, which would sit right under them. The bar
+  // draws that mark under whatever openPanelIndicatorItem names, so it is
+  // pointed at an empty item far off screen.
+  readonly property color dotColor: opened ? Commons.Color.accent : weeklyButton.foreground
+  readonly property Item openPanelIndicatorItem: offscreenMark
+
+  Item {
+    id: offscreenMark
+    x: -100000
+    y: -100000
+    width: 0
+    height: 0
+  }
 
   // The bar dots count whole days, so a slow tick is enough.
   Timer {
@@ -275,8 +291,12 @@ Stock.Panel {
                 height: 3
                 radius: 1.5
                 color: index < barItem.daysLeft
-                  ? weeklyButton.foreground
-                  : Qt.rgba(weeklyButton.foreground.r, weeklyButton.foreground.g, weeklyButton.foreground.b, 0.25)
+                  ? root.dotColor
+                  : Qt.rgba(root.dotColor.r, root.dotColor.g, root.dotColor.b, 0.25)
+
+                Behavior on color {
+                  ColorAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
+                }
               }
             }
           }
