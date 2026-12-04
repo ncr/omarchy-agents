@@ -1,12 +1,16 @@
-<img src="docs/bar.png" alt="Bar widget: Claude 8%, Codex 0%, Antigravity 40%, each with seven dots under it for the days left until its weekly limit resets" width="274">
+<img src="docs/bar.png" alt="Bar widget: the Claude, Codex and Antigravity marks, each lit up to the share of its weekly limit left, with seven dots under it for the days until that limit resets" width="240">
 
-Omarchy's own agents panel, with a different bar button: instead of the icon, the bar shows how much of each
-weekly limit I have used. The seven dots under a percentage are the days left until that limit resets.
+Omarchy's own agents panel, with a different bar button: each agent's mark is a fuel gauge for its weekly
+limit, lit up to the share that is left, with seven dots under it for the days until the limit resets.
 
+- No numbers on the bar until the last 5%: then the mark turns red, shows that 5% as a full gauge, and a small
+  percentage appears at its top right. The tooltip and the panel have the exact figures.
 - The panel, its collectors and its icons are the ones your Omarchy ships: `stock` links to them, so the
   widget keeps up with Omarchy instead of carrying a copy.
-- **Weekly limits on the bar** in the widget's settings turns this on and off; off, the bar shows Omarchy's icon.
-- Pick the providers and their order (**On the bar**); Claude, Codex and Antigravity when nothing is picked.
+- **Weekly limits on the bar** turns this on and off (`omarchy bar set ncr.agents weeklyLimitsOnBar false --json`);
+  off, the bar shows Omarchy's icon.
+- Pick the providers and their order with `barProviders` (`'["claude","agy"]'`); Claude, Codex and Antigravity
+  when nothing is picked.
 - While the panel is open, the dots take the accent colour in place of the bar's underline.
 - Antigravity's weekly limit is asked of the `agy` CLI when Omarchy's own record lacks it (Omarchy 4.5 reads it
   as 0%).

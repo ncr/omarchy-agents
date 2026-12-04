@@ -106,7 +106,7 @@
         "key": "weeklyLimitsOnBar",
         "type": "boolean",
         "label": "Weekly limits on the bar",
-        "description": "Show each chosen provider's weekly limit, with dots for the days until it resets, instead of the agents icon.",
+        "description": "Show each chosen provider's weekly limit as a fuel gauge in its mark, with dots for the days until it resets, instead of the agents icon.",
         "defaultValue": true
       },
       {
