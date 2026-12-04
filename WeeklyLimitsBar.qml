@@ -96,7 +96,7 @@ WidgetButton {
   Row {
     id: content
     anchors.centerIn: parent
-    spacing: Style.space(12)
+    spacing: Style.space(4)
     scale: root.pressScale
 
     readonly property var tooltipLines: {
@@ -211,7 +211,7 @@ WidgetButton {
           visible: item.daysLeft >= 0
           x: Math.round(item.centre - implicitWidth / 2)
           y: metrics.height
-          spacing: 3
+          spacing: 2
 
           Repeater {
             model: 7

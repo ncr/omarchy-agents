@@ -1,4 +1,4 @@
-<img src="docs/bar.png" alt="Bar widget: the Claude, Codex and Antigravity marks, each lit up to the share of its weekly limit left, with seven dots under it for the days until that limit resets" width="240">
+<img src="docs/bar.png" alt="Bar widget: the Claude, Codex and Antigravity marks, each lit up to the share of its weekly limit left, with seven dots under it for the days until that limit resets" width="186">
 
 Omarchy's own agents panel, with a different bar button: each agent's mark is a fuel gauge for its weekly
 limit, lit up to the share that is left, with seven dots under it for the days until the limit resets.
