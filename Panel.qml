@@ -221,7 +221,8 @@ Panel {
 
   // With a model name the bar shows that model's own allowance; without one
   // it shows the account's overall weekly limit, skipping model-scoped
-  // entries (those carry a title, e.g. "Fable Weekly").
+  // entries (those carry a title naming the model, e.g. "Fable Weekly";
+  // Antigravity titles its overall window plainly "Weekly").
   function weeklyBarEntry(providerId, modelName) {
     for (var i = 0; i < providers.length; i++) {
       var p = providers[i]
@@ -233,7 +234,7 @@ Panel {
         var weekly = label.indexOf("week") >= 0 || label.indexOf("7-day") >= 0
           || label.indexOf("7d") >= 0
         if (!weekly || (modelName && label.indexOf(modelName) < 0)) continue
-        if (!modelName && entry.title) continue
+        if (!modelName && entry.title && !/^weekly$/i.test(String(entry.title).trim())) continue
         return entry
       }
     }
@@ -1031,7 +1032,7 @@ Panel {
     fixedWidth: root.bar && root.bar.vertical
       ? -1
       : Math.round(barContent.implicitWidth + Style.spaceReal(horizontalMargin) * 2)
-    tooltipText: "Zużycie tygodniowe: Claude (wszystkie modele) i Codex\n"
+    tooltipText: "Zużycie tygodniowe: Claude (wszystkie modele), Codex i Antigravity\n"
       + "Kropki: dni do resetu limitu"
     active: false
 
@@ -1048,7 +1049,8 @@ Panel {
       Repeater {
         model: [
           { id: "claude", name: "Claude", mark: "assets/claude-mono.svg" },
-          { id: "codex", name: "Codex", mark: "assets/codex.svg" }
+          { id: "codex", name: "Codex", mark: "assets/codex.svg" },
+          { id: "agy", name: "Antigravity", mark: "assets/agy.svg" }
         ]
 
         Item {
