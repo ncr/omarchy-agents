@@ -147,7 +147,8 @@ Stock.Panel {
     bar: root.bar
     providerIds: root.weeklyOnBar ? root.barProviderIds : []
     records: root.barRecords
-    overrides: root.agyNeeded && root.agyWeekly ? { agy: root.agyWeekly } : ({})
+    // Until agy answers, a dash rather than the record's wrong 0%.
+    overrides: root.agyNeeded ? { agy: root.agyWeekly || { percent: null } } : ({})
     panelOpen: root.opened
     markUrl: function(id) {
       return id === "claude" ? Qt.resolvedUrl("marks/claude.svg") : Qt.resolvedUrl("stock/assets/" + id + ".svg")
