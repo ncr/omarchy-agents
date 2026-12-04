@@ -1,27 +1,27 @@
-<img src="docs/bar.png" alt="Bar widget: Claude 7%, Codex 0%, Antigravity 0%, with dots under Claude and Codex for the days left until each weekly limit resets" width="250">
+<img src="docs/bar.png" alt="Bar widget: Claude 8%, Codex 0%, Antigravity 40%, each with seven dots under it for the days left until its weekly limit resets" width="274">
 
-My copy of Omarchy's own **agents** bar plugin. Instead of the stock icon, the bar shows how much of each
-weekly limit I have used: Claude (all models), Codex and Antigravity. The seven dots under a percentage are
-the days left until that limit resets. The panel behind it is Omarchy's, unchanged.
+Omarchy's own agents panel, with a different bar button: instead of the icon, the bar shows how much of each
+weekly limit I have used. The seven dots under a percentage are the days left until that limit resets.
+
+- The panel, its collectors and its icons are the ones your Omarchy ships: `stock` links to them, so the
+  widget keeps up with Omarchy instead of carrying a copy.
+- Pick the providers and their order in the widget's settings (**On the bar**); Claude, Codex and Antigravity
+  when nothing is picked.
+- Antigravity's weekly limit is asked of the `agy` CLI when Omarchy's own record lacks it (Omarchy 4.5 reads it
+  as 0%).
 
 ## Install
-
-Needs Omarchy 4.5.
 
 ```bash
 git clone https://github.com/ncr/omarchy-agents ~/.config/omarchy/plugins/ncr.agents
 ```
 
 Then restart the shell (`omarchy-restart-shell`) and put **My Agents** on the bar in place of the stock agents
-widget (its id in `~/.config/omarchy/shell.json` is `ncr.agents`).
+widget. Left click opens the panel, right click starts an agent, middle click refreshes.
 
 ## What is missing
 
-- Antigravity shows no dots: Omarchy 4.5 does not report when its weekly limit resets.
-- The providers on the bar are fixed in `Panel.qml`; there is no setting for them.
-- It follows Omarchy 4.5. Newer Omarchy rebuilds this panel, so this copy will need porting.
+- Tested on Omarchy 4.5. The next version (the `quattro` branch) was checked against its code, not run.
+- Omarchy 4.5's panel itself still shows Antigravity's weekly limit as 0%; only the bar has the real figure.
 
-## More
-
-- [docs/upstream-agents.md](docs/upstream-agents.md): Omarchy's documentation of the plugin, collectors and panel.
-- MIT, like Omarchy ([LICENSE](LICENSE)).
+MIT, like Omarchy ([LICENSE](LICENSE)).

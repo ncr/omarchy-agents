@@ -3,9 +3,9 @@
   "id": "ncr.agents",
   "name": "My Agents",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "ncr (panel: Omarchy)",
   "license": "MIT",
-  "description": "Usage, limits, pace, and prepaid balances for every AI agent and provider in a native Omarchy bar panel.",
+  "description": "Omarchy's agents panel, with each chosen provider's weekly limit on the bar instead of the icon.",
   "kinds": [
     "bar-widget"
   ],
@@ -15,7 +15,7 @@
   },
   "barWidget": {
     "displayName": "My Agents",
-    "description": "One bar icon and one panel: rate-limit meters with pace, today, the last week, and the all-time model breakdown for every subscription.",
+    "description": "Omarchy's agents panel, with each chosen provider's weekly limit on the bar instead of the icon.",
     "category": "AI",
     "aliases": [
       "agents",
@@ -101,6 +101,109 @@
       "syncDeviceId": ""
     },
     "schema": [
+      {
+        "key": "barProviders",
+        "type": "multiselect",
+        "label": "On the bar",
+        "description": "Providers whose weekly limit the bar shows, in this order. Leave empty for Claude, Codex and Antigravity.",
+        "noSelectionText": "Claude, Codex, Antigravity",
+        "placeholderText": "Search providers...",
+        "emptyText": "No providers",
+        "options": [
+          {
+            "value": "claude",
+            "label": "Claude"
+          },
+          {
+            "value": "codex",
+            "label": "Codex"
+          },
+          {
+            "value": "grok",
+            "label": "Grok"
+          },
+          {
+            "value": "kimi",
+            "label": "Kimi"
+          },
+          {
+            "value": "cursor",
+            "label": "Cursor"
+          },
+          {
+            "value": "grokbot",
+            "label": "Grok Bot"
+          },
+          {
+            "value": "copilot",
+            "label": "Copilot"
+          },
+          {
+            "value": "muse",
+            "label": "Muse"
+          },
+          {
+            "value": "agy",
+            "label": "Antigravity"
+          },
+          {
+            "value": "kimchi",
+            "label": "Kimchi"
+          },
+          {
+            "value": "hermes",
+            "label": "Hermes"
+          },
+          {
+            "value": "devin",
+            "label": "Devin"
+          },
+          {
+            "value": "vibe",
+            "label": "Mistral Vibe"
+          },
+          {
+            "value": "qwen",
+            "label": "Qwen"
+          },
+          {
+            "value": "opencode",
+            "label": "OpenCode"
+          },
+          {
+            "value": "zai",
+            "label": "Z.ai"
+          },
+          {
+            "value": "ollama",
+            "label": "Ollama Cloud"
+          },
+          {
+            "value": "minimax",
+            "label": "MiniMax"
+          },
+          {
+            "value": "openrouter",
+            "label": "OpenRouter"
+          },
+          {
+            "value": "deepseek",
+            "label": "DeepSeek"
+          },
+          {
+            "value": "fireworks",
+            "label": "Fireworks"
+          },
+          {
+            "value": "synthetic",
+            "label": "Synthetic"
+          },
+          {
+            "value": "local",
+            "label": "Local models"
+          }
+        ]
+      },
       {
         "key": "refreshIntervalSec",
         "type": "integer",
