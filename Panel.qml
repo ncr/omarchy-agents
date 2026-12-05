@@ -35,13 +35,31 @@ Stock.Panel {
   property Item stockButton: null
   property var barRecords: ({})
 
-  implicitWidth: weeklyOnBar || !stockButton ? weeklyBar.implicitWidth : stockButton.implicitWidth
-  implicitHeight: weeklyOnBar || !stockButton ? weeklyBar.implicitHeight : stockButton.implicitHeight
+  // The chosen providers that have a weekly limit to show. One not signed in
+  // stays off the bar: its collector says "Waiting for auth", and its record
+  // has no limits or (Claude's) placeholder ones at 0% with no reset.
+  readonly property var shownProviderIds: {
+    var out = []
+    for (var i = 0; i < barProviderIds.length; i++) {
+      var id = barProviderIds[i]
+      var record = barRecords[id]
+      if (!weeklyBar.weeklyEntry(record)) continue
+      if (String(record.usageStatusText || "") === "Waiting for auth") continue
+      out.push(id)
+    }
+    return out
+  }
+  // With none to show, the bar keeps Omarchy's icon, so the panel (and its
+  // sign-in) is still a click away.
+  readonly property bool weeklyShown: weeklyOnBar && shownProviderIds.length > 0
+
+  implicitWidth: weeklyShown || !stockButton ? weeklyBar.implicitWidth : stockButton.implicitWidth
+  implicitHeight: weeklyShown || !stockButton ? weeklyBar.implicitHeight : stockButton.implicitHeight
 
   // The bar draws its open-panel mark under whatever openPanelIndicatorItem
   // names; with the weekly limits on, the dots stand in for it, so it is
   // pointed at an empty item far off screen.
-  readonly property Item openPanelIndicatorItem: weeklyOnBar ? offscreenMark : null
+  readonly property Item openPanelIndicatorItem: weeklyShown ? offscreenMark : null
 
   Item {
     id: offscreenMark
@@ -57,8 +75,8 @@ Stock.Panel {
       var child = children[i]
       if (child !== weeklyBar && child.iconComponent !== undefined) {
         stockButton = child
-        child.opacity = Qt.binding(function() { return root.weeklyOnBar ? 0 : 1 })
-        child.enabled = Qt.binding(function() { return !root.weeklyOnBar })
+        child.opacity = Qt.binding(function() { return root.weeklyShown ? 0 : 1 })
+        child.enabled = Qt.binding(function() { return !root.weeklyShown })
       }
     }
   }
@@ -93,6 +111,7 @@ Stock.Panel {
   property var agyWeekly: null
   readonly property bool agyNeeded: weeklyOnBar
     && barProviderIds.indexOf("agy") >= 0
+    && shownProviderIds.indexOf("agy") >= 0
     && !weeklyBar.hasReset(weeklyBar.weeklyEntry(barRecords.agy))
 
   function probeAgy() {
@@ -143,9 +162,9 @@ Stock.Panel {
     id: weeklyBar
     anchors.fill: parent
     z: 1
-    visible: root.weeklyOnBar
+    visible: root.weeklyShown
     bar: root.bar
-    providerIds: root.weeklyOnBar ? root.barProviderIds : []
+    providerIds: root.weeklyShown ? root.shownProviderIds : []
     records: root.barRecords
     // Until agy answers, a dash rather than the record's wrong 0%.
     overrides: root.agyNeeded ? { agy: root.agyWeekly || { percent: null } } : ({})

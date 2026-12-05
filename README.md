@@ -9,6 +9,8 @@ limit, lit up to the share that is left, with seven dots under it for the days u
   widget keeps up with Omarchy instead of carrying a copy.
 - **Weekly limits on the bar** turns this on and off (`omarchy bar set ncr.agents weeklyLimitsOnBar false --json`);
   off, the bar shows Omarchy's icon.
+- A provider you aren't signed in to stays off the bar until it has a weekly limit; with none left, the bar
+  shows Omarchy's icon, so the panel and its sign-in are still a click away.
 - Pick the providers and their order with `barProviders` (`'["claude","agy"]'`); Claude, Codex and Antigravity
   when nothing is picked.
 - While the panel is open, the dots take the accent colour in place of the bar's underline.
@@ -26,7 +28,7 @@ widget. Left click opens the panel, right click starts an agent, middle click re
 
 ## What is missing
 
-- Tested on Omarchy 4.5. The next version (the `quattro` branch) was checked against its code, not run.
+- Tested on Omarchy 4.5 and 4.6 (`panels` links to the panels Omarchy's own agents panel loads from 4.6 on). The next version (the `quattro` branch) was checked against its code, not run.
 - Omarchy 4.5's panel itself still shows Antigravity's weekly limit as 0%; only the bar has the real figure.
 
 The bar button is written to go into Omarchy itself: [docs/upstreaming.md](docs/upstreaming.md).
