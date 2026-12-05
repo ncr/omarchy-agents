@@ -161,11 +161,9 @@ Stock.Panel {
   // ------------------------------------------- the bar's look, from the panel
   //
   // A button in the panel's header, beside its + and instructions, that
-  // switches the bar between the weekly limits and Omarchy's own icon. Like
-  // an agent's star, it shows only while the pointer is over the header, and
-  // it keeps its place while hidden, so the title never shifts. The panel is
-  // Omarchy's, built when it first opens, so the button is put into its
-  // header then.
+  // switches the bar between the weekly limits and Omarchy's own icon. The
+  // panel is Omarchy's, built when it first opens, so the button is put into
+  // its header then.
 
   property Item heroToggle: null
 
@@ -199,11 +197,7 @@ Stock.Panel {
       if (child.sourceComponent === hero.trailingControl && child.item) row = child.item
     }
     if (!row) return
-    // A handler made from code doesn't attach to an item, so an empty layer
-    // under the header carries it; it takes no clicks, and being under, it
-    // leaves the buttons their own hover and tooltips.
-    var hover = Qt.createQmlObject("import QtQuick; Item { anchors.fill: parent; z: -1; readonly property bool hovered: handler.hovered; HoverHandler { id: handler } }", hero, "ncr.agents.heroHover")
-    heroToggle = heroToggleComponent.createObject(row, { heroHover: hover })
+    heroToggle = heroToggleComponent.createObject(row)
     // First in the row, so the + stays at the corner: a Row lays out its
     // children in order, and reparenting puts one at the end.
     var others = []
@@ -259,21 +253,12 @@ Stock.Panel {
     id: heroToggleComponent
 
     HeroButton {
-      property var heroHover: null
-      readonly property bool shown: (heroHover && heroHover.hovered) || hot
-
-      opacity: shown ? 1 : 0
-      enabled: shown
       fontFamily: root.fontFamily
       glyph: root.weeklyOnBar ? (root.stockButton ? root.stockButton.text : "󱚣") : "󰊚"
       tooltip: root.weeklyOnBar
         ? Commons.I18n.t("agents.barShowIcon", "Show Omarchy's icon on the bar")
         : Commons.I18n.t("agents.barShowWeekly", "Show the weekly limits on the bar")
       onClicked: root.setWeeklyOnBar(!root.weeklyOnBar)
-
-      Behavior on opacity {
-        NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
-      }
     }
   }
 

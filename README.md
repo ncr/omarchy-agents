@@ -7,8 +7,7 @@ limit, lit up to the share that is left, with seven dots under it for the days u
   percentage appears at its top right. The tooltip and the panel have the exact figures.
 - The panel, its collectors and its icons are the ones your Omarchy ships: `stock` links to them, so the
   widget keeps up with Omarchy instead of carrying a copy.
-- **Weekly limits on the bar** turns this on and off: the button that shows in the panel's header while the
-  pointer is over it, or `omarchy bar set ncr.agents weeklyLimitsOnBar false --json`. Off, the bar shows
+- **Weekly limits on the bar** turns this on and off: the button in the panel's header, or `omarchy bar set ncr.agents weeklyLimitsOnBar false --json`. Off, the bar shows
   Omarchy's icon. Switching keeps the open panel where it is.
 - A provider you aren't signed in to stays off the bar until it has a weekly limit; with none left, the bar
   shows Omarchy's icon, so the panel and its sign-in are still a click away.
