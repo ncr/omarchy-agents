@@ -2,6 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
+import qs.Ui
 import "stock" as Stock
 
 // ncr.agents: Omarchy's own agents panel, with the option of the weekly
@@ -154,6 +156,125 @@ Stock.Panel {
       }
     }
     return null
+  }
+
+  // ------------------------------------------- the bar's look, from the panel
+  //
+  // A button in the panel's header, beside its + and instructions, that
+  // switches the bar between the weekly limits and Omarchy's own icon. Like
+  // an agent's star, it shows only while the pointer is over the header, and
+  // it keeps its place while hidden, so the title never shifts. The panel is
+  // Omarchy's, built when it first opens, so the button is put into its
+  // header then.
+
+  property Item heroToggle: null
+
+  // The header is built on the first open, a moment after `opened` turns on.
+  // A pin from the last switch comes off as the panel opens again, before it
+  // is placed, so it never moves while shown or while fading out.
+  onOpenedChanged: {
+    if (!opened) return
+    unpinPanel()
+    Qt.callLater(addHeroToggle)
+  }
+
+  function findHero(item) {
+    if (!item) return null
+    if (item.trailingControl !== undefined && item.iconComponent !== undefined && item.meta !== undefined) return item
+    var kids = item.children || []
+    for (var i = 0; i < kids.length; i++) {
+      var found = findHero(kids[i])
+      if (found) return found
+    }
+    return null
+  }
+
+  function addHeroToggle() {
+    if (heroToggle || !panelFlick) return
+    var hero = findHero(panelFlick)
+    if (!hero) return
+    var row = null
+    for (var i = 0; i < hero.children.length; i++) {
+      var child = hero.children[i]
+      if (child.sourceComponent === hero.trailingControl && child.item) row = child.item
+    }
+    if (!row) return
+    // A handler made from code doesn't attach to an item, so an empty layer
+    // under the header carries it; it takes no clicks, and being under, it
+    // leaves the buttons their own hover and tooltips.
+    var hover = Qt.createQmlObject("import QtQuick; Item { anchors.fill: parent; z: -1; readonly property bool hovered: handler.hovered; HoverHandler { id: handler } }", hero, "ncr.agents.heroHover")
+    heroToggle = heroToggleComponent.createObject(row, { heroHover: hover })
+    // First in the row, so the + stays at the corner: a Row lays out its
+    // children in order, and reparenting puts one at the end.
+    var others = []
+    for (var j = 0; j < row.children.length; j++) if (row.children[j] !== heroToggle) others.push(row.children[j])
+    for (var k = 0; k < others.length; k++) { others[k].parent = null; others[k].parent = row }
+  }
+
+  // The panel hangs centred under its anchor and follows it as it moves, so
+  // the bar button growing from one icon to three marks would pull it
+  // sideways. Switching pins the panel to where the button is now, an empty
+  // stand-in in the bar's window, until the panel opens again.
+  property var popup: null
+  property Item pinnedAnchor: null
+
+  function findPopup() {
+    for (var i = 0; i < data.length; i++) {
+      var item = data[i]
+      if (item && item.anchorItem !== undefined && item.loadedContent !== undefined) return item
+    }
+    return null
+  }
+
+  function pinPanel() {
+    if (!popup) popup = findPopup()
+    if (!popup || !stockButton || pinnedAnchor) return
+    var window = stockButton.QsWindow.window
+    if (!window) return
+    var at = stockButton.mapToItem(window.contentItem, 0, 0)
+    pinnedAnchor = Qt.createQmlObject("import QtQuick; Item {}", window.contentItem, "ncr.agents.pinnedAnchor")
+    pinnedAnchor.x = at.x
+    pinnedAnchor.y = at.y
+    pinnedAnchor.width = stockButton.width
+    pinnedAnchor.height = stockButton.height
+    popup.anchorItem = pinnedAnchor
+  }
+
+  function unpinPanel() {
+    if (!pinnedAnchor) return
+    if (popup) popup.anchorItem = stockButton
+    pinnedAnchor.destroy()
+    pinnedAnchor = null
+  }
+
+  function setWeeklyOnBar(on) {
+    pinPanel()
+    weeklySetter.command = ["omarchy", "bar", "set", "ncr.agents", "weeklyLimitsOnBar", on ? "true" : "false", "--json"]
+    weeklySetter.running = true
+  }
+
+  Process { id: weeklySetter }
+
+  Component {
+    id: heroToggleComponent
+
+    HeroButton {
+      property var heroHover: null
+      readonly property bool shown: (heroHover && heroHover.hovered) || hot
+
+      opacity: shown ? 1 : 0
+      enabled: shown
+      fontFamily: root.fontFamily
+      glyph: root.weeklyOnBar ? (root.stockButton ? root.stockButton.text : "󱚣") : "󰊚"
+      tooltip: root.weeklyOnBar
+        ? Commons.I18n.t("agents.barShowIcon", "Show Omarchy's icon on the bar")
+        : Commons.I18n.t("agents.barShowWeekly", "Show the weekly limits on the bar")
+      onClicked: root.setWeeklyOnBar(!root.weeklyOnBar)
+
+      Behavior on opacity {
+        NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
+      }
+    }
   }
 
   // --------------------------------------------------------------- the bar
